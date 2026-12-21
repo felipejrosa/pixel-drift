@@ -1923,7 +1923,7 @@ function destroyCar(){
   // o bonequinho cai fora a pé, do lado da explosão
   const sn=safeTrack(car.x,car.y), an=sn.a+Math.PI/2, px=sn.x+Math.cos(an)*14, py=sn.y+Math.sin(an)*14, sw=isSwimDepth(px,py);   // sempre num lugar que dá pra andar (na pista)
   Object.assign(ped,{x:px,y:py,a:an,z:sw?-3.2:groundHz(px,py,999),walk:0,sp:0,swim:sw,buoyK:sw?1:0,jz:0.05,vz:70,splat:0,kx:Math.cos(an)*40,ky:Math.sin(an)*40});
-  onFoot=true; drvG.visible=false; car.vx=car.vy=0; toast('CARRO DESTRUÍDO! VÁ À OFICINA','#ef7d57');
+  onFoot=true; drvG.visible=false; car.vx=car.vy=0; toast('CARRO DESTRUÍDO! VÁ AO PIT STOP','#ef7d57');
   netSend({t:'boom'});
 }
 function repairCar(){
@@ -2285,7 +2285,7 @@ function toggleFoot(){
     Object.assign(ped,{x:px,y:py,a:car.a-Math.PI/2,z:sw?-3.2:groundHz(px,py,car.z+4),walk:0,sp:0,swim:sw,buoyK:sw?0.01:0,jz:0,vz:0,kx:0,ky:0,splat:0}); if(sw){ buoyPop(true); toast('BOIA! NADE ATÉ A MARGEM','#ef7d57'); }
     onFoot=true; drvG.visible=false; car.rHold=0; toast('MOUSE: JATO DE AR · E NO CÍRCULO ENTRA','#ffcd75');
   } else {
-    if(car.destroyed){ toast('SEM CARRO! VÁ ATÉ A OFICINA','#ef7d57'); return; }
+    if(car.destroyed){ toast('SEM CARRO! VÁ ATÉ O PIT STOP','#ef7d57'); return; }
     if(ped.splat>0) return;
     if(Math.hypot(ped.x-car.x,ped.y-car.y)>16){ toast('ENTRE NO CÍRCULO BRANCO','#94b0c2'); return; }
     onFoot=false; ped.swim=false; ped.buoyK=0; drvG.visible=true; toast('');
@@ -2303,7 +2303,7 @@ function getUpHurt(){
   for(let k=0;k<16;k++) FX.emit(ped.x+R2()*3,ped.y+R2()*3,ped.z+3,R2()*30,R2()*30,15+rnd()*20,0.6,2.5,3,rnd()<0.5?12:13,-4,2);
   Object.assign(ped,{jz:0,vz:0,kx:0,ky:0,splat:0,hurt:true});
   if(!car.destroyed){ car.destroyed=true; car.vx=car.vy=0; car.cannon=0; car.oil=0; for(let k=0;k<20;k++) FX.emit(car.x+R2()*6,car.y+R2()*6,car.z+3,R2()*20,R2()*20,15+rnd()*15,0.7,3,5,rnd()<0.5?13:14,-4,2); }
-  toast('MACHUCADO! VÁ MANCANDO ATÉ A OFICINA','#ef7d57');
+  toast('MACHUCADO! VÁ MANCANDO ATÉ O PIT STOP','#ef7d57');
 }// ---------- jato d'água: espalha e vai longe (tipo lança-chamas), lava o carro e empurra você pra trás ----------
 let jetSplashT=0;
 function updateJet(dt){
@@ -3776,17 +3776,17 @@ function drawHUD(dt){
     const tips=[]; if(car.cannon>0) tips.push(['CLIQUE','CANHÃO ('+car.cannon+')']); else if(car.weapon) tips.push(['CLIQUE / Q',WEAP[car.weapon].name+' ('+car.ammo+')']); if(car.oil>0) tips.push(['BOTÃO DIREITO','ÓLEO ('+car.oil+')']);
     if(tips.length){ let tw=0; for(const [k,t] of tips) tw+=textW(k,1)+12+textW(t,1)+14; let x=UIW/2-tw/2-40; for(const [k,t] of tips){ x+=keycap(k,x,UIH-16)+4; uiText(t,x,UIH-14,'#ffcd75',1); x+=textW(t,1)+14; } }
   } else if(raceLive()){
-    const t=ped.hurt?'MACHUCADO: VÁ MANCANDO ATÉ A OFICINA (SETA AMARELA)':car.destroyed?'SEM CARRO: CORRA ATÉ A OFICINA (SETA AMARELA)':'CLIQUE: JATO DE AR · CTRL: RASTEIRA · E NO CÍRCULO: ENTRAR';
+    const t=ped.hurt?'MACHUCADO: VÁ MANCANDO ATÉ O PIT STOP (SETA AMARELA)':car.destroyed?'SEM CARRO: CORRA ATÉ O PIT STOP (SETA AMARELA)':'CLIQUE: JATO DE AR · Q: PEDRA · CTRL: RASTEIRA · E NO CÍRCULO: ENTRAR';
     uiText(t,UIW/2,UIH-14,car.destroyed?'#ef7d57':'#c8d4e0',1,'center');
   }
   // --- a pé: seta amarela na borda apontando pro carro (ou pra oficina)
   if(onFoot && ped.splat<=0){ const T=car.destroyed?{x:ofi().door.x,y:ofi().door.y,z:0}:car;
     const p=projUI(T.x,(T.z||0)+52,T.y), pc=projUI(T.x,(T.z||0)+6,T.y), mg=26;
-    if(pc && pc.x>mg && pc.y>mg && pc.x<UIW-mg && pc.y<UIH-mg){ if(p&&!car.destroyed){ const w=textW('E',1)+8; keycap('E',Math.round(p.x-w/2),Math.round(p.y)); } if(p&&car.destroyed) uiText('OFICINA',p.x,p.y-30,'#ffcd75',1,'center'); }
+    if(pc && pc.x>mg && pc.y>mg && pc.x<UIW-mg && pc.y<UIH-mg){ if(p&&!car.destroyed){ const w=textW('E',1)+8; keycap('E',Math.round(p.x-w/2),Math.round(p.y)); } if(p&&car.destroyed) uiText('PIT STOP',p.x,p.y-30,'#ffcd75',1,'center'); }
     else if(pc){ const cx=UIW/2, cy=UIH/2, dx=pc.x-cx, dy=pc.y-cy, k=Math.min((UIW/2-mg)/Math.max(Math.abs(dx),1e-3),(UIH/2-mg)/Math.max(Math.abs(dy),1e-3)), an=Math.atan2(dy,dx), b=Math.sin(time*7)*3;
       const ax=cx+dx*k-Math.cos(an)*b*2, ay=cy+dy*k-Math.sin(an)*b*2, sc=3+(Math.floor(time*6)%2);
       drawArrowUI(ax,ay,an,sc); const lx=clamp(ax-Math.cos(an)*44,60,UIW-60), ly=clamp(ay-Math.sin(an)*40,20,UIH-24), dist=Math.round(Math.hypot(T.x-ped.x,T.y-ped.y)/10);
-      uiPanel(Math.round(lx-38),Math.round(ly-9),76,20,'#1a1c2c','#ffcd75',1); uiText(car.destroyed?'OFICINA':'SEU CARRO',lx,ly-5,'#ffcd75',1,'center',null); uiText(dist+' M',lx,ly+3,'#f4f4f4',1,'center',null); } }
+      uiPanel(Math.round(lx-38),Math.round(ly-9),76,20,'#1a1c2c','#ffcd75',1); uiText(car.destroyed?'PIT STOP':'SEU CARRO',lx,ly-5,'#ffcd75',1,'center',null); uiText(dist+' M',lx,ly+3,'#f4f4f4',1,'center',null); } }
   // --- v29: PUNIÇÃO (countdown em cima do carro) e seta pro ponto onde saiu da pista
   if(car.penT>0&&!onFoot){ const q=projUI(car.x,(car.z||0)+16,car.y); if(q){ const x=Math.round(q.x), y=Math.round(q.y)-6, bl=Math.floor(time*6)%2; uiPanel(x-30,y-10,60,20,bl?'#b13e53':'#5d275d','#ffcd75',1); uiText('LENTO '+Math.ceil(car.penT),x,y-5,'#ffcd75',1,'center',null); } }
   if(car.backS!=null&&!onFoot){ const p=trackPointAt(car.backS), q=projUI(p.x,groundH(p.x,p.y)+8,p.y); if(q){ const x=clamp(Math.round(q.x),30,UIW-30), y=clamp(Math.round(q.y),40,UIH-30), bl=Math.floor(time*5)%2;
@@ -3862,12 +3862,12 @@ function drawUI(dt){
 const CTRL_LIST=[[['↑','W'],'ACELERAR'],[['←','→','A','D'],'VIRAR'],[['↓','S'],'FREIO / RÉ'],[['CTRL'],'FREIO DE MÃO / DRIFT'],
   [['ESPAÇO'],'TOQUE: PULINHO · SEGURE: SALTO'],[['SHIFT'],'NITRO'],[['CLIQUE','Q'],'ARMA · A PÉ: JATO / PEDRA (Q)'],[['DIREITO'],'SOLTAR MINA · A PÉ: PEDRA'],[[',','.'],'GIRAR CÂMERA'],
   [['R'],'SEGURE: VOLTAR À PISTA'],[['E'],'SAIR / ENTRAR NO CARRO'],[['F'],'TELA CHEIA'],[['M','ESC'],'MENU / PAUSA']];
-const INFO=[['CORRIDA','#ffcd75','SIGA AS SETAS NO ASFALTO. CONTRAMÃO NÃO VALE. A CORRIDA ACABA QUANDO OS 3 PRIMEIROS CHEGAM.'],
-  ['GASOLINA','#ef7d57','1 TANQUE = 2 VOLTAS. ENTRE NO DESVIO DO POSTO, LOGO DEPOIS DA LARGADA, PRA ENCHER PAGANDO MOEDAS. O PIT STOP AO LADO CONSERTA O CARRO.'],
-  ['ARMAS','#73eff7','LASER (3 TIROS DUPLOS, O ALVO PULA) · MÍSSIL TELEGUIADO (PERSEGUE O CARRO DA FRENTE) · REDE (METADE DA VELOCIDADE POR 5 S). ACERTAM QUEM ESTÁ A PÉ TAMBÉM.'],
-  ['ITENS','#ffcd75','N = NITRO · SETA = SALTO · CUBO = CANHÃO · DISCO AZUL = MINA.'],
-  ['VIDA','#b13e53','3 CORAÇÕES. TIRO, CAIR EM CIMA, BATIDA FORTE OU POUSO FEIO TIRAM 1. SEM VIDA O JIPE EXPLODE: CORRA ATÉ A OFICINA.'],
-  ['A PÉ','#a7f070','ESPAÇO 2X = PULO DUPLO COM MORTAL. O JATO DE ÓLEO MELA O CARRO DOS OUTROS. ATROPELADO, VÁ ATÉ A OFICINA.'],
+const INFO=[['CORRIDA','#ffcd75','SIGA A PISTA: CONTRAMÃO E ATALHO DÃO PUNIÇÃO. ACABA QUANDO OS 3 PRIMEIROS CHEGAM.'],
+  ['GASOLINA','#ef7d57','1 TANQUE = 2 VOLTAS. ABASTEÇA NO POSTO (DESVIO LOGO APÓS A LARGADA). O PIT STOP CONSERTA.'],
+  ['ARMAS','#73eff7','LASER (3 TIROS) · MÍSSIL TELEGUIADO · REDE (DEIXA LENTO). ACERTAM QUEM ESTÁ A PÉ.'],
+  ['ITENS','#ffcd75','N NITRO · SETA SALTO · CUBO CANHÃO · DISCO MINA · ? SURPRESA (VIDA OU ESTRELA).'],
+  ['VIDA','#b13e53','3 CORAÇÕES. SEM VIDA O JIPE EXPLODE: VÁ AO PIT STOP.'],
+  ['A PÉ','#a7f070','PULO TRIPLO (SEGURE NO 3º = JETPACK) · CLIQUE: JATO DE AR · Q: PEDRA.'],
   ['TURBO DO DRIFT','#ef7d57','SEGURE CTRL NA CURVA E APERTE ESPAÇO NA BARRA VERDE.']];
 function drawMenu(){
   for(let y=0;y<UIH;y+=2) R(0,y,UIW,1,'#1a1c2cd0');
@@ -4085,7 +4085,7 @@ function netTick(dt){
     if(P.spray&&r.onFoot){ const ca=Math.cos(P.aim), sa=Math.sin(P.aim);
       for(let q=0;q<6;q++){ const sp=R2()*0.17, v=210+rnd()*90; JET.emit(P.x+ca*4.4,P.y+sa*4.4,P.z+4.9,Math.cos(P.aim+sp)*v,Math.sin(P.aim+sp)*v,14+R2()*16,0.45+rnd()*0.35,1.2,3.6+rnd()*2.4,rnd()<0.55?0:15,130,1.7); }
       if(onFoot){ const rx=ped.x-P.x, ry=ped.y-P.y, al=rx*ca+ry*sa, pp=Math.abs(-rx*sa+ry*ca); if(al>3&&al<110&&pp<5+al*0.16){ ped.kx+=ca*170*dt; ped.ky+=sa*170*dt; } }
-      else if(!car.destroyed){ const rx=car.x-P.x, ry=car.y-P.y, al=rx*ca+ry*sa, pp=Math.abs(-rx*sa+ry*ca); if(al>3&&al<120&&pp<7+al*0.16){ car.vx+=ca*30*dt; car.vy+=sa*30*dt; const was=car.oily||0; car.oily=Math.min(1,was+dt*0.32); if(was<0.05) banner('MELARAM SEU CARRO DE ÓLEO!','#1a1c2c','#94b0c2'); } } }
+      else if(!car.destroyed){ const rx=car.x-P.x, ry=car.y-P.y, al=rx*ca+ry*sa, pp=Math.abs(-rx*sa+ry*ca); if(al>3&&al<120&&pp<7+al*0.16){ car.vx+=ca*30*dt; car.vy+=sa*30*dt; } } }   /* v30: o jato é só de ar (empurra, não mela mais) */
   }
 }
 
